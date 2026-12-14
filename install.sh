@@ -8,6 +8,12 @@ set -euo pipefail
 
 root=$(cd "$(dirname "$0")" && pwd)
 skills=(setup-design-index create-requirements analyze-review-feedback architecture-critique)
+# Vendored skills (vendor/skills.toml) and any other folder under .agents/skills follow.
+for dir in "${root}"/.agents/skills/*/; do
+  [[ -d $dir ]] || continue
+  name=$(basename "$dir")
+  [[ " ${skills[*]} " == *" ${name} "* ]] || skills+=("$name")
+done
 scope=
 repo_path=
 action=

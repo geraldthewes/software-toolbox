@@ -1,0 +1,35 @@
+{
+  "skills": {
+    "domain-modeling": {
+      "commit": "dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf",
+      "path": "skills/engineering/domain-modeling",
+      "sha256": "fd1f1e289ba7222efab2ba0ca75929021acc3fa403e81921bf3a0e97c436a6b8",
+      "source": "mattpocock"
+    },
+    "grill-me": {
+      "commit": "dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf",
+      "path": "skills/productivity/grill-me",
+      "sha256": "14c292fe16c0aed833cbbabb0983515c8d665fb6061d9755b13dba870363323b",
+      "source": "mattpocock"
+    },
+    "grill-with-docs": {
+      "commit": "dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf",
+      "path": "skills/engineering/grill-with-docs",
+      "sha256": "2dff19547f0f72000f8b88868e21b7d76c27cf5c7ececc6edf4042bbe06157ac",
+      "source": "mattpocock"
+    },
+    "grilling": {
+      "commit": "dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf",
+      "path": "skills/productivity/grilling",
+      "sha256": "b97636c197d5c756bce6cf25303c078e0bab4ccdb32ccd29a65a14f814344cbb",
+      "source": "mattpocock"
+    }
+  },
+  "sources": {
+    "mattpocock": {
+      "commit": "dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf",
+      "ref": "main",
+      "repo": "https://github.com/mattpocock/skills"
+    }
+  }
+}

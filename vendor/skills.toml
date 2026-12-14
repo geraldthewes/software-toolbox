@@ -1,0 +1,20 @@
+# Skills copied from upstream repos into .agents/skills/.
+# Update all:    python3 scripts/vendor_skills.py sync
+# Update one:    python3 scripts/vendor_skills.py sync <source>
+# Check drift:   python3 scripts/vendor_skills.py check
+# Do not edit vendored skill folders; the next sync refuses (or --force discards) local edits.
+#
+# [sources.<name>]   repo = git URL, ref = branch or tag, license = licence file path upstream
+# [sources.<name>.skills]   <local skill name> = "<folder path in the upstream repo>"
+# Skills call each other by name, so keep upstream names and list dependencies too.
+
+[sources.mattpocock]
+repo = "https://github.com/mattpocock/skills"
+ref = "main"
+license = "LICENSE"
+
+[sources.mattpocock.skills]
+grill-me = "skills/productivity/grill-me"
+grill-with-docs = "skills/engineering/grill-with-docs"
+grilling = "skills/productivity/grilling"               # used by grill-me, grill-with-docs
+domain-modeling = "skills/engineering/domain-modeling"  # used by grill-with-docs

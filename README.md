@@ -10,6 +10,10 @@ Skills for writing requirements against a repo's design documents, critiquing th
 | `create-requirements` | Writes `knowledge/requirements/<slug>.md` in the current worktree, one file per subject. The slug comes from the proposal. The skill checks existing requirements before writing, reads the design index from the chosen location, cites those constraints, and records the change to current behavior and one scenario per must-have. |
 | `architecture-critique` | Critiques the design documents in the chosen design index and reports risks before implementation. It reads the index and writes nothing. |
 | `analyze-review-feedback` | Analyzes review feedback and proposes a testing strategy. It does not change code until you approve the fix. |
+| `grill-me` | Vendored from [mattpocock/skills](https://github.com/mattpocock/skills). Interviews you relentlessly to sharpen a plan or design. Runs `grilling`. |
+| `grill-with-docs` | Vendored from mattpocock/skills. Same interview, and it records glossary terms and ADRs as decisions settle. Runs `grilling` and `domain-modeling`. |
+| `grilling` | Vendored from mattpocock/skills. The interview loop used by `grill-me` and `grill-with-docs`. |
+| `domain-modeling` | Vendored from mattpocock/skills. Maintains `GLOSSARY.md` and `docs/adr/` in the repo being discussed. |
 
 A session opened in this repo loads these skills from `.agents/skills/`.
 
@@ -41,6 +45,28 @@ Run `setup-design-index` before `create-requirements` or `architecture-critique`
 
 `analyze-review-feedback` changes no files until you approve the proposed fix. It does not commit.
 
+## Vendored skills
+
+Skills copied from other repositories live in `.agents/skills/` next to the local ones and keep their upstream names, because they call each other by name. Three files track them:
+
+- `vendor/skills.toml`: the manifest you edit. Each `[sources.<name>]` gives a git `repo`, a branch or tag `ref`, and the upstream `license` file. `[sources.<name>.skills]` maps each local skill name to its folder in that repo.
+- `vendor/skills.lock.json`: written by the sync. It records the upstream commit and a content hash for each skill.
+- `vendor/licenses/<source>/`: the upstream licence.
+
+Update every source, or one source by name:
+
+```bash
+python3 scripts/vendor_skills.py sync
+python3 scripts/vendor_skills.py sync mattpocock
+git diff -- .agents/skills vendor
+```
+
+The sync reports each skill as added, updated (old → new commit), unchanged, or removed. It also warns when a vendored skill names another upstream skill that the manifest does not list. That is usually a new dependency to add to the manifest.
+
+To add a skill, add a line under its source, plus a line for each skill it calls. Then run `sync`. To add a repository, add a new `[sources.<name>]` block. Removing a line and running `sync` deletes that skill's folder.
+
+Do not edit vendored folders. `python3 scripts/vendor_skills.py check` runs offline and reports any copy that differs from the lock file. `sync` refuses to overwrite a locally edited copy until you pass `--force`, which discards the edit. A manifest entry may not reuse the name of a local skill.
+
 ## Install for other repos
 
 `./install.sh` asks whether to install for your user account or for one repository. `./install.sh uninstall` asks the same question before it removes links.
@@ -64,6 +90,8 @@ In Grok or Claude Code, run `/setup-design-index`, `/create-requirements`, `/arc
 ```
 
 Pass `--user` or `--repo PATH` to skip the prompt. The same flags work with `uninstall`.
+
+`install.sh` links the four local skills and every other folder under `.agents/skills/`, so vendored skills are installed too. Uninstall removes the same set. A link to a vendored skill that was later removed from the manifest is not cleaned up; delete it by hand.
 
 The command replaces a regular file or a symlink to another checkout. It exits when the destination is a real directory, and when the repository is this checkout. The skills already live in this checkout's `.agents/skills/`.
 

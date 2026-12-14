@@ -39,6 +39,30 @@ expect_link() {
   assert_eq "$(realpath "$link")" "$(realpath "$(skill_path "$skill")")" "$link"
 }
 
+# Folders under .agents/skills that are not in the local list, in glob order.
+vendored_skills() {
+  local dir name
+  for dir in "${root}"/.agents/skills/*/; do
+    name=$(basename "$dir")
+    [[ " ${skills[*]} " == *" ${name} "* ]] || echo "$name"
+  done
+}
+
+# Expected output for the vendored skills, each line led by a newline.
+# $1 is linked or Removed; $2 is the directory holding .agents and .claude.
+vendored_lines() {
+  local skill sub
+  for skill in $(vendored_skills); do
+    for sub in .agents .claude; do
+      if [[ $1 == linked ]]; then
+        printf '\nlinked %s -> %s' "${2}/${sub}/skills/${skill}" "$(skill_path "$skill")"
+      else
+        printf '\nRemoved %s' "${2}/${sub}/skills/${skill}"
+      fi
+    done
+  done
+}
+
 fresh_home() {
   local home
   home=$(mktemp -d)
@@ -68,7 +92,7 @@ linked ${home}/.claude/skills/create-requirements -> ${source_create}
 linked ${home}/.agents/skills/analyze-review-feedback -> ${source_analyze}
 linked ${home}/.claude/skills/analyze-review-feedback -> ${source_analyze}
 linked ${home}/.agents/skills/architecture-critique -> ${source_critique}
-linked ${home}/.claude/skills/architecture-critique -> ${source_critique}" "install output"
+linked ${home}/.claude/skills/architecture-critique -> ${source_critique}$(vendored_lines linked "$home")" "install output"
   expect_link "${home}/.agents/skills/setup-design-index" setup-design-index
   expect_link "${home}/.claude/skills/setup-design-index" setup-design-index
   expect_link "${home}/.agents/skills/create-requirements" create-requirements
@@ -278,7 +302,7 @@ linked ${repo}/.claude/skills/create-requirements -> ${source_create}
 linked ${repo}/.agents/skills/analyze-review-feedback -> ${source_analyze}
 linked ${repo}/.claude/skills/analyze-review-feedback -> ${source_analyze}
 linked ${repo}/.agents/skills/architecture-critique -> ${source_critique}
-linked ${repo}/.claude/skills/architecture-critique -> ${source_critique}" "repo install output"
+linked ${repo}/.claude/skills/architecture-critique -> ${source_critique}$(vendored_lines linked "$repo")" "repo install output"
   expect_link "${repo}/.agents/skills/setup-design-index" setup-design-index
   expect_link "${repo}/.claude/skills/setup-design-index" setup-design-index
   expect_link "${repo}/.agents/skills/create-requirements" create-requirements
@@ -294,7 +318,7 @@ Removed ${repo}/.claude/skills/create-requirements
 Removed ${repo}/.agents/skills/analyze-review-feedback
 Removed ${repo}/.claude/skills/analyze-review-feedback
 Removed ${repo}/.agents/skills/architecture-critique
-Removed ${repo}/.claude/skills/architecture-critique" "repo uninstall output"
+Removed ${repo}/.claude/skills/architecture-critique$(vendored_lines Removed "$repo")" "repo uninstall output"
   if [[ -L ${repo}/.agents/skills/setup-design-index ]]; then
     fail "repo link survived uninstall"
   fi
