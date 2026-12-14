@@ -396,6 +396,74 @@ run in a terminal to choose user account or repository" "no terminal output"
   rm -rf "$home"
 }
 
+# A repository holding this working tree's install.sh, standing in for GitHub.
+make_source_repo() {
+  local src
+  src=$(mktemp -d)
+  git clone --quiet "$root" "$src"
+  cp "$install" "${src}/install.sh"
+  git -C "$src" -c user.name=test -c user.email=test@example.invalid \
+    commit --quiet --allow-empty -am "working tree install.sh"
+  echo "$src"
+}
+
+# Pipe install.sh through bash, as curl … | bash -s -- ARGS does.
+run_piped() {
+  local home=$1 src=$2 target=$3
+  shift 3
+  status=0
+  output=$(HOME="$home" SOFTWARE_TOOLBOX_REPO="$src" SOFTWARE_TOOLBOX_HOME="$target" \
+    bash -s -- "$@" <"$install" 2>&1) || status=$?
+}
+
+test_piped_install_clones_and_links() {
+  local home src target link
+  home=$(fresh_home)
+  src=$(make_source_repo)
+  target="${home}/toolbox"
+
+  run_piped "$home" "$src" "$target" --user
+  assert_eq "$status" 0 "piped install status [${output}]"
+  if [[ ! -d ${target}/.git ]]; then
+    fail "piped install did not clone into ${target}"
+  fi
+  for link in "${home}/.agents/skills/setup-design-index" "${home}/.claude/skills/create-requirements"; do
+    assert_eq "$(realpath "$link")" "$(realpath "${target}/.agents/skills/$(basename "$link")")" \
+      "piped link ${link}"
+  done
+
+  run_piped "$home" "$src" "$target" --user
+  assert_eq "$status" 0 "piped reinstall status [${output}]"
+  assert_eq "$(realpath "${home}/.agents/skills/setup-design-index")" \
+    "$(realpath "${target}/.agents/skills/setup-design-index")" "piped reinstall link"
+
+  run_piped "$home" "$src" "$target" --user uninstall
+  assert_eq "$status" 0 "piped uninstall status [${output}]"
+  if [[ -e ${home}/.agents/skills/setup-design-index || -L ${home}/.agents/skills/setup-design-index ]]; then
+    fail "piped uninstall left ${home}/.agents/skills/setup-design-index"
+  fi
+  rm -rf "$home" "$src"
+}
+
+test_piped_install_refuses_non_git_target() {
+  local home src target
+  home=$(fresh_home)
+  src=$(make_source_repo)
+  target="${home}/toolbox"
+  mkdir "$target"
+  echo kept > "${target}/file"
+
+  run_piped "$home" "$src" "$target" --user
+  assert_eq "$status" 1 "non-git target status"
+  assert_eq "$output" "${target} exists and is not a git checkout; remove it or set SOFTWARE_TOOLBOX_HOME" \
+    "non-git target output"
+  assert_eq "$(cat "${target}/file")" "kept" "non-git target contents"
+  if [[ -e ${home}/.agents/skills/setup-design-index ]]; then
+    fail "non-git target still linked skills"
+  fi
+  rm -rf "$home" "$src"
+}
+
 test_install_links_and_replaces
 test_refuses_directory
 test_missing_skill
@@ -406,6 +474,8 @@ test_repo_install_and_uninstall
 test_repo_refuses_this_checkout_and_missing_path
 test_prompt_chooses_user_or_repo
 test_requires_a_choice_without_a_terminal
+test_piped_install_clones_and_links
+test_piped_install_refuses_non_git_target
 
 if [[ $failures -ne 0 ]]; then
   echo "${failures} failure(s)" >&2

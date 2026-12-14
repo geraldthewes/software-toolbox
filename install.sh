@@ -6,7 +6,41 @@
 # A real directory is refused: ln -sfn would nest a new link inside it.
 set -euo pipefail
 
-root=$(cd "$(dirname "$0")" && pwd)
+# Run from curl (curl … | bash -s -- --user), there is no checkout to link to.
+# Clone one, or update it, then run that copy's install.sh with the same arguments.
+bootstrap() {
+  local target repo arg
+  target=${SOFTWARE_TOOLBOX_HOME:-${XDG_DATA_HOME:-$HOME/.local/share}/software-toolbox}
+  repo=${SOFTWARE_TOOLBOX_REPO:-https://github.com/geraldthewes/software-toolbox.git}
+  if ! command -v git >/dev/null; then
+    echo "git is required to install from the network" >&2
+    exit 1
+  fi
+  if [[ ! -e $target ]]; then
+    mkdir -p "$(dirname "$target")"
+    git clone --quiet --depth 1 "$repo" "$target" </dev/null
+  elif [[ -d $target/.git ]]; then
+    git -C "$target" pull --quiet --ff-only </dev/null
+  else
+    echo "${target} exists and is not a git checkout; remove it or set SOFTWARE_TOOLBOX_HOME" >&2
+    exit 1
+  fi
+  echo "skills checkout: ${target}" >&2
+  # stdin is the piped script: give the scope prompt the terminal when it will ask.
+  for arg in "$@"; do
+    [[ $arg == --user || $arg == --repo ]] && exec "${target}/install.sh" "$@"
+  done
+  if { : </dev/tty; } 2>/dev/null; then
+    exec "${target}/install.sh" "$@" </dev/tty
+  fi
+  exec "${target}/install.sh" "$@"
+}
+
+source_file=${BASH_SOURCE[0]:-}
+if [[ ! -f $source_file ]]; then
+  bootstrap "$@"
+fi
+root=$(cd "$(dirname "$source_file")" && pwd)
 skills=(setup-design-index create-requirements analyze-review-feedback architecture-critique)
 # Vendored skills (vendor/skills.toml) and any other folder under .agents/skills follow.
 for dir in "${root}"/.agents/skills/*/; do

@@ -71,7 +71,16 @@ Do not edit vendored folders. `python3 scripts/vendor_skills.py check` runs offl
 
 ## Install for other repos
 
-`./install.sh` asks whether to install for your user account or for one repository. `./install.sh uninstall` asks the same question before it removes links.
+Install without cloning by hand:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/geraldthewes/software-toolbox/main/install.sh | bash -s -- --user
+curl -fsSL https://raw.githubusercontent.com/geraldthewes/software-toolbox/main/install.sh | bash -s -- --repo /path/to/repo
+```
+
+When `install.sh` is not run from a file, as above, it clones this repository into `~/.local/share/software-toolbox` (`$XDG_DATA_HOME/software-toolbox` when that is set). It then runs that checkout's `install.sh` with the same arguments. The skills are links into that checkout, so keep it. Run the command again to pull the latest skills. Add `uninstall` after the flag to remove the links. The checkout itself stays; delete it by hand. Leave out the flag and the script asks for the scope on the terminal. Git is required. `SOFTWARE_TOOLBOX_HOME` overrides where the checkout goes, and `SOFTWARE_TOOLBOX_REPO` overrides the URL it is cloned from. If the checkout path exists but is not a git checkout, the script exits without changing anything.
+
+From a clone of this repository, `./install.sh` asks whether to install for your user account or for one repository. `./install.sh uninstall` asks the same question before it removes links.
 
 For your user account, every repository you open can see the skills:
 
