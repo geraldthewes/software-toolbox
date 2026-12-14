@@ -57,6 +57,14 @@ Search the tree and read candidates before classifying them. Do not invent docum
 
 Look for decision records (`ADR-*`, `decisions/`, `adr/`), architecture context and container docs (C4, deployment), PRDs, product briefs, UX specifications, domain or ontology docs, technical specs, and UI-flow diagram sources (`*.puml` under a design or UI directory).
 
+The `domain-modeling` skill writes to a fixed layout. Include it when present:
+
+- `GLOSSARY.md` at the root, and any `GLOSSARY.md` under a context folder, as `kind: domain`.
+- `GLOSSARY-MAP.md` at the root as `kind: domain`. It lists the contexts and points to their glossaries.
+- `docs/adr/NNNN-slug.md`, at the root or under a context folder, as `kind: adr`.
+
+In that layout an outdated ADR is deleted, not marked superseded. When such a file is gone, propose removing its entry.
+
 Include a file when it states how the system is shaped. Skip work products and noise:
 
 - tickets, plans, research notes, handoffs, reviews, backlog items

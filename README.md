@@ -41,6 +41,8 @@ knowledge/requirements/mark-plant-as-dead.md
 
 Run `setup-design-index` before `create-requirements` or `architecture-critique`. Both stop when the chosen index is missing. `create-requirements` does not store requirement files in your config home.
 
+`setup-design-index` also indexes the files `domain-modeling` writes: `GLOSSARY.md`, `GLOSSARY-MAP.md`, and ADRs under `docs/adr/`. `domain-modeling` deletes an outdated ADR, so rerun `setup-design-index` after a design session to drop its entry and add new ones.
+
 `architecture-critique` reads that index and writes nothing. It does not edit the design documents.
 
 `analyze-review-feedback` changes no files until you approve the proposed fix. It does not commit.
